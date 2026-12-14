@@ -22,6 +22,10 @@ pixy run per species.
    `min_dp = max(depth.min_abs, ceil(depth.min_frac * m))`, `max_dp = floor(depth.max_frac * m)`,
    m = median depth; `min_dp` / `max_dp` in the sample sheet override it. The absolute floor
    keeps a low-coverage sample from getting a floor of a few reads.
+   Per `w_size` window: mean depth (`qc/mosdepth/<sample>.windows.regions.bed.gz`, same
+   filters) and mapping quality (`qc/mapq/<sample>.mapq_windows.tsv.gz`: primary, mapped,
+   non-duplicate reads binned by leftmost position; reads, mean MAPQ, share with MAPQ 0 and
+   with MAPQ >= `depth_mapq`).
 4. **Calling** (`rules/3.variant_calling.smk`): HaplotypeCaller GVCF per sample, GenomicsDB and
    `GenotypeGVCFs -all-sites` in `split_n` intervals per species
    (`--only-output-calls-starting-in-intervals`, so no record is emitted twice).
@@ -80,6 +84,8 @@ pixy run per species.
 - `qc/<species_id>.sample_qc.tsv`, `qc/<species_id>.ab_hist.tsv`,
   `qc/<species_id>.depth_thresholds.tsv`, `qc/<species_id>.filter_stats.tsv`,
   `qc/<species_id>.callable_by_region.tsv`, `qc/plink/<species_id>.{kin0,eigenvec,eigenval}`.
+- `qc/mosdepth/<sample>.windows.regions.bed.gz`, `qc/mapq/<sample>.mapq_windows.tsv.gz`:
+  depth and mapping quality per `w_size` window.
 
 Across species (`<outdir>/`): `multiqc/all_species_multiqc_report.html`;
 `qc_summary/sample_flags_mqc.tsv` (the flag table), `kinship_mqc.tsv`, `pca_mqc.tsv`,

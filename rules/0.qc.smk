@@ -69,6 +69,35 @@ rule mosdepth:
         mosdepth -t {threads} -n --fast-mode -Q {params.mapq} -b {params.w_size} {params.prefix}.windows {input.bam} >> {log} 2>&1
         """
 
+## Mapping quality in the same w_size windows as the mosdepth windows (primary, mapped,
+## non-duplicate, non-QC-fail reads: flag 0xF04 excluded; reads binned by leftmost position):
+## reads, mean MAPQ, share with MAPQ 0 and share with MAPQ >= depth_mapq. Not used by the
+## calls; for plots of mappability along the chromosomes.
+rule mapq_windows:
+    conda:
+        os.path.join(workflow.basedir, "envs/tools.yaml")
+    input:
+        bam = P("{species}", "bam", "{sample}.bam"),
+        bai = P("{species}", "bam", "{sample}.bam.bai"),
+        fai = P("{species}", "ref", "ref.fasta.fai")
+    output:
+        P("{species}", "qc", "mapq", "{sample}.mapq_windows.tsv.gz")
+    params:
+        script = script("mapq_windows.awk"),
+        mapq = config["depth_mapq"],
+        w_size = config["w_size"]
+    threads:
+        2
+    log:
+        P("{species}", "logs", "mapq_windows", "{sample}.log")
+    shell:
+        """
+        set -o pipefail
+        samtools view -@ {threads} -F 0xF04 {input.bam} 2> {log} \
+            | awk -v w={params.w_size} -v q={params.mapq} -f {params.script} {input.fai} - \
+            | gzip > {output}
+        """
+
 ## Per-sample genotype depth window (see config: depth)
 rule depth_thresholds:
     conda:

@@ -190,6 +190,7 @@ def species_targets(sp):
         P(sp, "qc", f"{sp}.filter_stats.tsv"),
     ]
     t += [P(sp, "pixy", f"{sp}.w{w}_pi.txt") for w in config["pixy"]["window_sizes"]]
+    t += [P(sp, "qc", "mapq", f"{s}.mapq_windows.tsv.gz") for s in samples_of(sp)]
     if regions_bed_of(sp):
         t += [P(sp, "pixy", f"{sp}.regions_pi.txt"),
               P(sp, "qc", f"{sp}.callable_by_region.tsv")]
